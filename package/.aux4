@@ -1,0 +1,111 @@
+{
+  "scope": "community",
+  "name": "mock-preset-oauth",
+  "version": "0.0.1",
+  "description": "Generic OAuth2/OIDC service preset for aux4/mock (POST /token + bearer-gated GET /userinfo)",
+  "license": "Apache-2.0",
+  "tags": [
+    "aux4",
+    "mock",
+    "preset",
+    "oauth",
+    "oidc",
+    "test"
+  ],
+  "dependencies": [
+    "aux4/mock"
+  ],
+  "profiles": [
+    {
+      "name": "main",
+      "commands": [
+        {
+          "name": "mock",
+          "execute": [
+            "profile:mock"
+          ],
+          "help": {
+            "text": "Programmable HTTP mock server for tests"
+          }
+        }
+      ]
+    },
+    {
+      "name": "mock",
+      "commands": [
+        {
+          "name": "preset",
+          "execute": [
+            "profile:mock:preset"
+          ],
+          "help": {
+            "text": "Apply a service preset to a running mock. Presets are installable packages (community/mock-preset-<service>) that add commands here."
+          }
+        }
+      ]
+    },
+    {
+      "name": "mock:preset",
+      "commands": [
+        {
+          "name": "oauth",
+          "execute": [
+            "aux4 mock stub param(port) param(name) param(stateDir) --method POST --path /token --status 200 --body value(tokenBody)",
+            "aux4 mock stub param(port) param(name) param(stateDir) --method GET --path /userinfo --status 200 --when-header 'authorization=Bearer *' --body value(identityBody)",
+            "aux4 mock stub param(port) param(name) param(stateDir) --method GET --path /userinfo --status 401 --body value(unauthBody)"
+          ],
+          "help": {
+            "text": "Register a generic OAuth2/OIDC auth dance on a running mock: POST /token, and bearer-gated GET /userinfo with an RFC 6750 invalid_token 401 envelope",
+            "variables": [
+              {
+                "name": "port",
+                "text": "Port of the running mock server (derives stateDir)",
+                "default": "7070"
+              },
+              {
+                "name": "name",
+                "text": "Stable handle of the server (derives stateDir; takes precedence over --port)",
+                "default": ""
+              },
+              {
+                "name": "stateDir",
+                "text": "Explicit state directory (highest precedence)",
+                "default": ""
+              },
+              {
+                "name": "accessToken",
+                "text": "Token value returned by the token endpoint",
+                "default": "mock-access-token"
+              },
+              {
+                "name": "email",
+                "text": "Email returned in the userinfo response",
+                "default": "sally@example.com"
+              },
+              {
+                "name": "user",
+                "text": "Name returned in the userinfo response",
+                "default": "Sally"
+              },
+              {
+                "name": "tokenBody",
+                "text": "OAuth2 token response body (derived from --accessToken)",
+                "default": "{\"access_token\":\"${accessToken}\",\"expires_in\":3600,\"refresh_token\":\"mock-refresh-token\",\"scope\":\"openid profile email\",\"token_type\":\"Bearer\"}"
+              },
+              {
+                "name": "identityBody",
+                "text": "OIDC userinfo body (derived from --email/--user)",
+                "default": "{\"email\":\"${email}\",\"name\":\"${user}\",\"sub\":\"1234567890\"}"
+              },
+              {
+                "name": "unauthBody",
+                "text": "RFC 6750 invalid_token 401 error envelope",
+                "default": "{\"error\":\"invalid_token\",\"error_description\":\"The access token is missing or invalid\"}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
