@@ -1,7 +1,7 @@
 {
   "scope": "community",
   "name": "mock-preset-oauth",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Generic OAuth2/OIDC service preset for aux4/mock (POST /token + bearer-gated GET /userinfo)",
   "license": "Apache-2.0",
   "tags": [
